@@ -5,52 +5,53 @@ namespace EmailCopyRules;
 public class EmailProcessor
 {
     private static readonly StringComparer AddressComparer = StringComparer.OrdinalIgnoreCase;
-    private readonly DomainRule[] rules;
+    private readonly DomainRule[] _rules;
 
     public EmailProcessor(DomainRule[] rules)
     {
-        this.rules = rules;
+        _rules = rules;
     }
 
-    public string GetCopy(Email email)
+    public string BuildCopyField(Email email)
     {
         var originalCopy = SplitAddresses(email.Copy);
         var recipients = SplitAddresses(email.To).Concat(originalCopy).ToHashSet(AddressComparer);
         var domains = GetDomains(recipients);
-        var copy = originalCopy.ToList();
+        var updatedCopy = originalCopy.ToList();
 
-        foreach (var rule in rules)
+        foreach (var rule in _rules)
         {
             if (!domains.Contains(rule.Domain))
                 continue;
 
-            if (rule.Exceptions.Any(recipients.Contains))
+            if (recipients.Overlaps(rule.Exceptions))
             {
-                copy.RemoveAll(address => rule.CopyAddresses.Contains(address, AddressComparer));
+                updatedCopy.RemoveAll(address => rule.CopyAddresses.Contains(address, AddressComparer));
                 continue;
             }
 
             foreach (var address in rule.CopyAddresses)
             {
                 if (!recipients.Contains(address))
-                    copy.Add(address);
+                    updatedCopy.Add(address);
             }
         }
 
-        if (copy.SequenceEqual(originalCopy))
+        if (updatedCopy.SequenceEqual(originalCopy))
             return email.Copy ?? "";
 
-        return copy.Count switch
+        return updatedCopy.Count switch
         {
             0 => "",
-            1 => copy[0],
-            _ => string.Join("; ", copy) + ";"
+            1 => updatedCopy[0],
+            _ => string.Join("; ", updatedCopy) + ";"
         };
     }
 
     private static string[] SplitAddresses(string? field)
     {
-        return (field ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        const StringSplitOptions Options = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+        return (field ?? "").Split(';', Options);
     }
 
     private static HashSet<string> GetDomains(IEnumerable<string> addresses)

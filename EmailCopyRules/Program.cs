@@ -6,8 +6,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var processor = new EmailProcessor(DomainRule.DefaultRules);
 
-Console.WriteLine("Разделяйте адреса точкой с запятой. Пустое поле можно пропустить клавишей Enter.");
-Console.WriteLine("Для выхода введите /exit в поле To.");
+Console.WriteLine("Разделитель адресов — точка с запятой. Для выхода введите /exit в поле To.");
 
 while (true)
 {
@@ -23,7 +22,7 @@ while (true)
         break;
 
     var email = new Email { To = to, Copy = copy };
-    email.Copy = processor.GetCopy(email);
+    email.Copy = processor.BuildCopyField(email);
 
     Console.WriteLine();
     Console.WriteLine("Результат:");
