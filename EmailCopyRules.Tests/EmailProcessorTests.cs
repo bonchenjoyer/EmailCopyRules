@@ -17,7 +17,7 @@ public class EmailProcessorTests
     {
         var email = new Email { To = to, Copy = copy };
 
-        Assert.Equal(expectedCopy, _processor.BuildCopyField(email));
+        Assert.Equal(expectedCopy, _processor.GetCopy(email));
     }
 
     [Theory]
@@ -29,7 +29,7 @@ public class EmailProcessorTests
     {
         var email = new Email { To = to, Copy = copy };
 
-        Assert.Equal(expectedCopy, _processor.BuildCopyField(email));
+        Assert.Equal(expectedCopy, _processor.GetCopy(email));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class EmailProcessorTests
     {
         var email = new Email { To = "s.sergeev@alfa.com", Copy = "v.vladislavovich@alfa.com" };
 
-        Assert.Equal("", _processor.BuildCopyField(email));
+        Assert.Equal("", _processor.GetCopy(email));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class EmailProcessorTests
             Copy = "t.tbankovich@tbank.ru"
         };
 
-        Assert.Equal("v.vladislavovich@alfa.com; a.aleksandrov@vtb.ru;", _processor.BuildCopyField(email));
+        Assert.Equal("v.vladislavovich@alfa.com; a.aleksandrov@vtb.ru;", _processor.GetCopy(email));
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class EmailProcessorTests
     {
         var email = new Email { To = "petrov@fakealfa.com", Copy = "manager@gmail.com" };
 
-        Assert.Equal("manager@gmail.com", _processor.BuildCopyField(email));
+        Assert.Equal("manager@gmail.com", _processor.GetCopy(email));
     }
 
     [Fact]
@@ -65,10 +65,10 @@ public class EmailProcessorTests
     {
         var email = new Email { To = "petrov@alfa.com", Copy = "manager@gmail.com" };
 
-        email.Copy = _processor.BuildCopyField(email);
+        email.Copy = _processor.GetCopy(email);
 
         Assert.Equal("manager@gmail.com; v.vladislavovich@alfa.com;", email.Copy);
-        Assert.Equal(email.Copy, _processor.BuildCopyField(email));
+        Assert.Equal(email.Copy, _processor.GetCopy(email));
     }
 
     [Fact]
@@ -76,6 +76,6 @@ public class EmailProcessorTests
     {
         var email = new Email { To = "petrov@alfa.com", Copy = "manager@gmail.com; manager@gmail.com;" };
 
-        Assert.Equal("manager@gmail.com; manager@gmail.com; v.vladislavovich@alfa.com;", _processor.BuildCopyField(email));
+        Assert.Equal("manager@gmail.com; manager@gmail.com; v.vladislavovich@alfa.com;", _processor.GetCopy(email));
     }
 }

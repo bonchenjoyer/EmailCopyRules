@@ -22,7 +22,7 @@ while (true)
         break;
 
     var email = new Email { To = to, Copy = copy };
-    email.Copy = processor.BuildCopyField(email);
+    email.Copy = processor.GetCopy(email);
 
     Console.WriteLine();
     Console.WriteLine("Результат:");

@@ -12,7 +12,7 @@ public class EmailProcessor
         _rules = rules;
     }
 
-    public string BuildCopyField(Email email)
+    public string GetCopy(Email email)
     {
         var originalCopy = SplitAddresses(email.Copy);
         var recipients = SplitAddresses(email.To).Concat(originalCopy).ToHashSet(AddressComparer);
